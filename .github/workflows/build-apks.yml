@@ -1,0 +1,48 @@
+name: Build All 4 Murugesan Jodhidam TWA APKs
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build Debug APKs for all 4 Flavors
+        run: >
+          gradle
+          assembleMainFriendDebug
+          assembleMainMasterDebug
+          assembleKaiFriendDebug
+          assembleKaiMasterDebug
+          --no-daemon
+
+      - name: Collect APKs
+        run: |
+          mkdir -p dist-apks
+          cp app/build/outputs/apk/mainFriend/debug/*.apk dist-apks/ || true
+          cp app/build/outputs/apk/mainMaster/debug/*.apk dist-apks/ || true
+          cp app/build/outputs/apk/kaiFriend/debug/*.apk dist-apks/ || true
+          cp app/build/outputs/apk/kaiMaster/debug/*.apk dist-apks/ || true
+          ls -lh dist-apks
+
+      - name: Upload 4 Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: murugesan-jodhidam-4-apks
+          path: dist-apks/*.apk
